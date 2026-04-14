@@ -2,7 +2,7 @@ Package: LitFetchR
 Type: Package
 Title: Automatically Fetching References Metadata from Literature
         Databases
-Version: 0.2.1
+Version: 0.2.2
 Authors@R: c(
             person("Thomas", "Dumond", role = c("cre","aut","cph"), email = "thomas.dumond@adelaide.edu.au", comment = c(ORCID = "0000-0002-9427-8649")),
             person("Charles", "Caraguel", role = "ctb", comment = c(ORCID = "0000-0003-0019-4813")),
@@ -22,10 +22,10 @@ URL: https://github.com/thomasdumond/LitFetchR,
 BugReports: https://github.com/thomasdumond/LitFetchR/issues
 VignetteBuilder: knitr
 NeedsCompilation: no
-Packaged: 2026-02-07 11:09:31 UTC; a1224158
+Packaged: 2026-04-14 02:50:25 UTC; a1224158
 Author: Thomas Dumond [cre, aut, cph] (ORCID:
     <https://orcid.org/0000-0002-9427-8649>),
   Charles Caraguel [ctb] (ORCID: <https://orcid.org/0000-0003-0019-4813>),
   Torben Nielsen [ctb] (ORCID: <https://orcid.org/0000-0002-8941-7376>)
 Repository: CRAN
-Date/Publication: 2026-02-10 20:40:02 UTC
+Date/Publication: 2026-04-14 07:10:02 UTC

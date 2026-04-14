@@ -1,7 +1,7 @@
-d19bac60e2d9ba1a81482eb6e74fcdf4 *DESCRIPTION
+0578c87c91ba965600aa5d85867989f7 *DESCRIPTION
 41d69300951377910d1a8a4e270fe567 *LICENSE
 6c7a15c9bf55fc05f37d8ac62b8e7f1e *NAMESPACE
-1bfee4f231b43720f9212302c3b6a943 *NEWS.md
+b7372b15d8a1850b5f94b15be54c5285 *NEWS.md
 131ff0d936346ea6dbc6a843585ea6cd *R/auto_LitFetchR_setup.R
 48631f76c10c0638e6981026ae4e9a11 *R/build_sheet_name.R
 d42a6054ad6c05fed522cde5eae9a1a5 *R/create_dedup_history.R
@@ -10,7 +10,7 @@ a808d24124dbd359b8502cdf67ef4932 *R/create_save_search.R
 19c1dd53b1a81f420c52cacef37d22be *R/create_search_history.R
 c2a785b6b3d53297fece1b7aa2611235 *R/dedup_refs.R
 f1de6d371b58d3bf091077d99e59a0fa *R/extract_pmd_list.R
-ce715eeaac88ce98ad0ac300de83dfa6 *R/extract_scp_list.R
+915fb14f404a93f528410ba1b8cd91d1 *R/extract_scp_list.R
 b284dada8931d40a274b15e1d5c5da0b *R/extract_wos_list.R
 96421cedeb49069621e8e02c6f8a4ce1 *R/get_short_path.R
 3b781f9b827602ea7115f215f3ed2d48 *R/http_helper.R
