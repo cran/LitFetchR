@@ -34,6 +34,11 @@ knitr::opts_chunk$set(
 # #Saved key(s) wos_api_key, scp_api_key to -path-to-your-renvironment/.Renviron.
 # #Restart R for the new environment variable(s) to be available.
 
+## ----eval = FALSE-------------------------------------------------------------
+# save_api_keys(scp_api_key = "efgh5678",
+#               scp_insttoken = "your-insttoken",
+#               ncbi_api_key = "your-ncbi-key")
+
 ## ----eval=FALSE---------------------------------------------------------------
 # #Load LitFetchR
 # library(LitFetchR)

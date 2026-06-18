@@ -99,12 +99,18 @@ create_save_search <- function(wos = FALSE,
     }
   }
 
+  scp_headers <- NULL
   if (isTRUE(scp)) {
     scp_api_key <- Sys.getenv("scp_api_key")
     if (!nzchar(scp_api_key)) {
       stop("Scopus API key not found. Set env var `scp_api_key` using `save_api_key`.",
            call. = FALSE)
     }
+    # Auth via headers, matching extract_scp_list (X-ELS-APIKey, optional insttoken).
+    scp_insttoken <- Sys.getenv("scp_insttoken")
+    scp_headers <- c("X-ELS-APIKey" = scp_api_key,
+                     "Accept" = "application/json",
+                     if (nzchar(scp_insttoken)) c("X-ELS-Insttoken" = scp_insttoken))
   }
 
   #create lists to store data
@@ -144,61 +150,45 @@ create_save_search <- function(wos = FALSE,
                                  Results_PMD = unlist(results_pmd))
       print(search_table)
 
-      # The search(es) results are saved in the "search_history.xlsx"
-      history_search_path <- file.path(directory, "history_search.xlsx")
-      openxlsx::writeData(history_search,
-                          sheet_name,
-                          search_table
-                          ) #write data to the sheet
-      openxlsx::saveWorkbook(history_search,
-                             file = history_search_path,
-                             overwrite = TRUE
-                             ) #save history excel
+      # Ask whether the user wants to save a search string
+      save_search <- readline(
+        prompt = "Do you want to save a search string for automated retrieval? (yes/no): ")
 
-      # The user chooses which search string(s) to save in "search_list.txt"
-      # Ask user to select a previous search
-      choice <- as.integer(
-        readline(
-          prompt = "Select the index number for the search string to use in automated retrieval: "))
+      if (tolower(save_search) == "yes") {
+        # Ask which search string to save
+        choice <- as.integer(
+          readline(
+            prompt = "Select the index number of the search string to save: "))
 
-      if (!is.na(choice) && choice > 0 && choice <= length(search_history)) {
-        search <- search_history[[choice]]
-        message("\nSelected search string:", search, "\n")
+        if (!is.na(choice) && choice > 0 && choice <= length(search_history)) {
+          search <- search_history[[choice]]
+          message("\nSelected search string: ", search, "\n")
 
-        # Select where to store saved search strings
-        search_file <- file.path(directory, "search_list.txt")
-        search_file <- normalizePath(search_file, mustWork = FALSE)
+          # Select where to store saved search strings
+          search_file <- file.path(directory, "search_list.txt")
+          search_file <- normalizePath(search_file, mustWork = FALSE)
 
-        # Load existing searches if file exists
-        if (file.exists(search_file)) {
-          search_content <- readLines(search_file, warn = FALSE)
-        } else {
-          #If the file does not exist we start by creating a character vector
-          search_content <- character()
-        }
+          # Load existing searches if file exists
+          if (file.exists(search_file)) {
+            search_content <- readLines(search_file, warn = FALSE)
+          } else {
+            search_content <- character()
+          }
 
-        # Ask if the user wants to save the search string
-        save_search <- readline(
-          prompt = "Do you want to save the search string for future use? (yes/no): ")
-
-        if (tolower(save_search) == "yes") {
           repeat {
             # Ask a name for the saved search
             save_name <- readline(prompt = "Enter a name for the search identification: ")
             # Check if the name already exists in "search_list.txt"
             existing_entry <- grep(paste0("^", save_name, "="), search_content, value = TRUE)
 
-            #Ask the user to chose another name or overwrite the search string if it already exists
             if (length(existing_entry) > 0) {
               message("Variable name already exists:\n", existing_entry, "\n")
-              choice <- readline(prompt = "Enter a different name or type 'overwrite' to replace: ")
+              overwrite_choice <- readline(
+                prompt = "Enter a different name or type 'overwrite' to replace: ")
 
-              # Remove existing entry
-              if (tolower(choice) == "overwrite") {
+              if (tolower(overwrite_choice) == "overwrite") {
                 search_content <- search_content[!grepl(paste0("^", save_name, "="),
-                                                        search_content
-                                                        )
-                                                 ]
+                                                        search_content)]
                 break
               }
             } else {
@@ -216,13 +206,11 @@ create_save_search <- function(wos = FALSE,
           message("Search string saved successfully.\n")
 
         } else {
-          message("Exiting without saving.\n")
+          message("Invalid choice. Nothing saved.\n")
         }
 
-
       } else {
-        message("Invalid choice. Exiting.\n")
-        break
+        message("Returning to search.\n")
       }
 
     } else {
@@ -246,13 +234,7 @@ create_save_search <- function(wos = FALSE,
                                "esearch.fcgi?db=pubmed&term=",
                                utils::URLencode(search),
                                "&retmax=200&retmode=json")
-      # 1 second delay before the request to make sure the right URL is called
-      Sys.sleep(1)
-      response_pmd <- jsonlite::fromJSON(httr::content(httr::GET(search_url_pmd),
-                                                       "text",
-                                                       encoding = "UTF-8"
-                                                       )
-                                         ) #stores the metadata accessed
+      response_pmd <- jsonlite::fromJSON(get_text_retry(search_url_pmd))
       # Extract the total number of results
       max_result_pmd <- as.numeric(response_pmd$`esearchresult`$`count`)
       }
@@ -265,18 +247,12 @@ create_save_search <- function(wos = FALSE,
                          search,
                          ignore.case = TRUE
                          )
-      #URL accessing scopus API
+      #URL accessing scopus API (auth via X-ELS-APIKey header, see scp_headers)
       search_url_scp <- paste0("https://api.elsevier.com/content/search/scopus?query=",
-                               utils::URLencode(paste0("TITLE-ABS-KEY(", search_scp, ")")),
-                               "&apiKey=",
-                               scp_api_key
+                               utils::URLencode(paste0("TITLE-ABS-KEY(", search_scp, ")"))
                                )
       #stores the metadata accessed
-      response_scp <- jsonlite::fromJSON(httr::content(httr::GET(search_url_scp),
-                                                       "text",
-                                                       encoding = "UTF-8"
-                                                       )
-                                         )
+      response_scp <- jsonlite::fromJSON(get_text_retry(search_url_scp, headers = scp_headers))
       # Extract the total number of results
       max_result_scp <- as.numeric(response_scp$`search-results`$`opensearch:totalResults`)
       }
@@ -287,11 +263,8 @@ create_save_search <- function(wos = FALSE,
                                utils::URLencode(paste0("TS=(", search, ")"))
                                ) #URL accessing Web of Science API
       #stores the metadata accessed
-      response_wos <- jsonlite::fromJSON(httr::content(httr::GET(search_url_wos, httr::add_headers("X-ApiKey" = wos_api_key)),
-                                                       "text",
-                                                       encoding = "UTF-8"
-                                                       )
-                                         )
+      response_wos <- jsonlite::fromJSON(get_text_retry(search_url_wos,
+                                                        headers = c("X-ApiKey" = wos_api_key)))
       # Extract the total number of results
       max_result_wos <- as.numeric(response_wos$QueryResult$RecordsFound)
       }
@@ -300,6 +273,25 @@ create_save_search <- function(wos = FALSE,
       results_pmd <- append(results_pmd, max_result_pmd)
       results_scp <- append(results_scp, max_result_scp)
       results_wos <- append(results_wos, max_result_wos)
+
+      # Save this search to history immediately so it is recorded even if the
+      # user exits without typing 'summary'.
+      history_search_path <- file.path(directory, "history_search.xlsx")
+      new_row <- data.frame(
+        Search_Term = search,
+        Results_WOS = max_result_wos,
+        Results_SCP = max_result_scp,
+        Results_PMD = max_result_pmd,
+        timestamp   = format(Sys.time(), "%Y-%m-%d-%H%M%S"),
+        stringsAsFactors = FALSE
+      )
+      existing_searches <- openxlsx::readWorkbook(history_search,
+                                                  sheet = "search_history")
+      openxlsx::writeData(history_search, "search_history",
+                          rbind(existing_searches, new_row))
+      openxlsx::saveWorkbook(history_search,
+                             file = history_search_path,
+                             overwrite = TRUE)
 
       # Print the search string following the results from
       # each database.

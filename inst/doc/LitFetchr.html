@@ -395,6 +395,22 @@ GitHub:</p>
 <p>This will allow <code>LitFetchR</code> to locally access your
 personal API keys while keeping them confidential if you need to share
 your code with collaborators.</p>
+<p><code>save_api_keys()</code> accepts the following, in any
+combination:</p>
+<ul>
+<li><code>wos_api_key</code> — Web of Science API key.</li>
+<li><code>scp_api_key</code> — Scopus API key.</li>
+<li><code>scp_insttoken</code> — optional Scopus institutional token,
+required by some institutional subscriptions.</li>
+<li><code>ncbi_api_key</code> — optional NCBI/PubMed key, for a higher
+PubMed request rate.</li>
+</ul>
+<p>For instructions on how to obtain each of these, see <a href="https://thomasdumond.github.io/LitFetchR/articles/Get_API_keys.html">Get
+API keys</a>. The optional tokens can be saved at the same time as your
+keys, for example:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">save_api_keys</span>(<span class="at">scp_api_key =</span> <span class="st">&quot;efgh5678&quot;</span>,</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>              <span class="at">scp_insttoken =</span> <span class="st">&quot;your-insttoken&quot;</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>              <span class="at">ncbi_api_key =</span> <span class="st">&quot;your-ncbi-key&quot;</span>)</span></code></pre></div>
 <p>As mentioned by R, it is important to restart your session before
 continuing:</p>
 <p><code>Session</code>&gt;<code>Restart R</code></p>
@@ -407,48 +423,48 @@ API keys</a>.</em></p>
 <h2>Save the review search string(s)</h2>
 <p>The interactive <code>create_save_search()</code> function will guide
 you through its workflow. Here is an example of what you should see:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co">#Load LitFetchR</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">library</span>(LitFetchR)</span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#The following function can help to create your search string(s)</span></span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#It has to be used to save your search string(s), we recommend choosing the R project directory as the directory in the function.</span></span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a></span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co"># Example of what you should see building the search: fish AND &quot;vibrio harveyi&quot; AND diagnostic</span></span>
-<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#</span></span>
-<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co"># &gt; create_save_search(wos = TRUE,</span></span>
-<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#                      scp = TRUE,</span></span>
-<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#                      pmd = TRUE,</span></span>
-<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#                      directory = &quot;C:/path-to-project-directory&quot;)</span></span>
-<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#</span></span>
-<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co"># History had been created.</span></span>
-<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co"># Enter your search string (or &#39;summary&#39; or &#39;exit&#39;): fish</span></span>
-<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co"># [1] &quot;fish&quot;</span></span>
-<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="co"># [1] &quot;Web of Science: 1793296 results&quot;</span></span>
-<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co"># [1] &quot;Scopus: 718644 results&quot;</span></span>
-<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co"># [1] &quot;PubMed: 384742 results&quot;</span></span>
-<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co"># Enter your search string (or &#39;summary&#39; or &#39;exit&#39;): fish AND &quot;vibrio harveyi&quot;</span></span>
-<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="co"># [1] &quot;fish AND \&quot;vibrio harveyi\&quot;&quot;</span></span>
-<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="co"># [1] &quot;Web of Science: 2084 results&quot;</span></span>
-<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="co"># [1] &quot;Scopus: 1080 results&quot;</span></span>
-<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="co"># [1] &quot;PubMed: 727 results&quot;</span></span>
-<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co"># Enter your search string (or &#39;summary&#39; or &#39;exit&#39;): fish AND &quot;vibrio harveyi&quot; AND diagnostic</span></span>
-<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="co"># [1] &quot;fish AND \&quot;vibrio harveyi\&quot; AND diagnostic&quot;</span></span>
-<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a><span class="co"># [1] &quot;Web of Science: 126 results&quot;</span></span>
-<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a><span class="co"># [1] &quot;Scopus: 22 results&quot;</span></span>
-<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a><span class="co"># [1] &quot;PubMed: 106 results&quot;</span></span>
-<span id="cb4-30"><a href="#cb4-30" tabindex="-1"></a><span class="co"># Enter your search string (or &#39;summary&#39; or &#39;exit&#39;): summary</span></span>
-<span id="cb4-31"><a href="#cb4-31" tabindex="-1"></a><span class="co">#                                Search_Term Results_WOS Results_SCP Results_PMD</span></span>
-<span id="cb4-32"><a href="#cb4-32" tabindex="-1"></a><span class="co"># 1                                     fish     1793296      718644      384742</span></span>
-<span id="cb4-33"><a href="#cb4-33" tabindex="-1"></a><span class="co"># 2                fish AND &quot;vibrio harveyi&quot;        2084        1080         727</span></span>
-<span id="cb4-34"><a href="#cb4-34" tabindex="-1"></a><span class="co"># 3 fish AND &quot;vibrio harveyi&quot; AND diagnostic         126          22         106</span></span>
-<span id="cb4-35"><a href="#cb4-35" tabindex="-1"></a><span class="co"># Select the index number for the search string to use in automated retrieval: 3</span></span>
-<span id="cb4-36"><a href="#cb4-36" tabindex="-1"></a><span class="co"># </span></span>
-<span id="cb4-37"><a href="#cb4-37" tabindex="-1"></a><span class="co"># Selected search string: fish AND &quot;vibrio harveyi&quot; AND diagnostic </span></span>
-<span id="cb4-38"><a href="#cb4-38" tabindex="-1"></a><span class="co"># Do you want to save the search string for future use? (yes/no): yes</span></span>
-<span id="cb4-39"><a href="#cb4-39" tabindex="-1"></a><span class="co"># Enter a name for the search identification: fish_vibrio</span></span>
-<span id="cb4-40"><a href="#cb4-40" tabindex="-1"></a><span class="co"># Search string saved successfully.</span></span>
-<span id="cb4-41"><a href="#cb4-41" tabindex="-1"></a><span class="co"># Enter your search string (or &#39;summary&#39; or &#39;exit&#39;): exit</span></span>
-<span id="cb4-42"><a href="#cb4-42" tabindex="-1"></a><span class="co"># Exiting search tool.</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co">#Load LitFetchR</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">library</span>(LitFetchR)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#The following function can help to create your search string(s)</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#It has to be used to save your search string(s), we recommend choosing the R project directory as the directory in the function.</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co"># Example of what you should see building the search: fish AND &quot;vibrio harveyi&quot; AND diagnostic</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co"># &gt; create_save_search(wos = TRUE,</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#                      scp = TRUE,</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#                      pmd = TRUE,</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#                      directory = &quot;C:/path-to-project-directory&quot;)</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co"># History had been created.</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co"># Enter your search string (or &#39;summary&#39; or &#39;exit&#39;): fish</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co"># [1] &quot;fish&quot;</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co"># [1] &quot;Web of Science: 1793296 results&quot;</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co"># [1] &quot;Scopus: 718644 results&quot;</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co"># [1] &quot;PubMed: 384742 results&quot;</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co"># Enter your search string (or &#39;summary&#39; or &#39;exit&#39;): fish AND &quot;vibrio harveyi&quot;</span></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co"># [1] &quot;fish AND \&quot;vibrio harveyi\&quot;&quot;</span></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co"># [1] &quot;Web of Science: 2084 results&quot;</span></span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="co"># [1] &quot;Scopus: 1080 results&quot;</span></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="co"># [1] &quot;PubMed: 727 results&quot;</span></span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="co"># Enter your search string (or &#39;summary&#39; or &#39;exit&#39;): fish AND &quot;vibrio harveyi&quot; AND diagnostic</span></span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a><span class="co"># [1] &quot;fish AND \&quot;vibrio harveyi\&quot; AND diagnostic&quot;</span></span>
+<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a><span class="co"># [1] &quot;Web of Science: 126 results&quot;</span></span>
+<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a><span class="co"># [1] &quot;Scopus: 22 results&quot;</span></span>
+<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a><span class="co"># [1] &quot;PubMed: 106 results&quot;</span></span>
+<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a><span class="co"># Enter your search string (or &#39;summary&#39; or &#39;exit&#39;): summary</span></span>
+<span id="cb5-31"><a href="#cb5-31" tabindex="-1"></a><span class="co">#                                Search_Term Results_WOS Results_SCP Results_PMD</span></span>
+<span id="cb5-32"><a href="#cb5-32" tabindex="-1"></a><span class="co"># 1                                     fish     1793296      718644      384742</span></span>
+<span id="cb5-33"><a href="#cb5-33" tabindex="-1"></a><span class="co"># 2                fish AND &quot;vibrio harveyi&quot;        2084        1080         727</span></span>
+<span id="cb5-34"><a href="#cb5-34" tabindex="-1"></a><span class="co"># 3 fish AND &quot;vibrio harveyi&quot; AND diagnostic         126          22         106</span></span>
+<span id="cb5-35"><a href="#cb5-35" tabindex="-1"></a><span class="co"># Select the index number for the search string to use in automated retrieval: 3</span></span>
+<span id="cb5-36"><a href="#cb5-36" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb5-37"><a href="#cb5-37" tabindex="-1"></a><span class="co"># Selected search string: fish AND &quot;vibrio harveyi&quot; AND diagnostic </span></span>
+<span id="cb5-38"><a href="#cb5-38" tabindex="-1"></a><span class="co"># Do you want to save the search string for future use? (yes/no): yes</span></span>
+<span id="cb5-39"><a href="#cb5-39" tabindex="-1"></a><span class="co"># Enter a name for the search identification: fish_vibrio</span></span>
+<span id="cb5-40"><a href="#cb5-40" tabindex="-1"></a><span class="co"># Search string saved successfully.</span></span>
+<span id="cb5-41"><a href="#cb5-41" tabindex="-1"></a><span class="co"># Enter your search string (or &#39;summary&#39; or &#39;exit&#39;): exit</span></span>
+<span id="cb5-42"><a href="#cb5-42" tabindex="-1"></a><span class="co"># Exiting search tool.</span></span></code></pre></div>
 <p>After using <code>create_save_search()</code>, two new files will
 appear in your directory:</p>
 <ul>
@@ -476,26 +492,26 @@ retrieval.</p>
 or Cron (Mac/Linux). You do not have to specify it,
 <code>LitFetchR</code> will detect the system and setup the task for you
 using the following:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co">#Load LitFetchR</span></span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">library</span>(LitFetchR)</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#We recommend choosing the R project directory as the directory in the function. It has to be the directory where &quot;search_list.txt&quot; and &quot;history_search.xlsx&quot; have been saved.</span></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#We recommend using a single word for the *task_id* or to use underscores &quot;_&quot; to separate words.</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#The retrieval frequency is currently available &quot;DAILY&quot;, &quot;WEEKLY&quot; or &quot;MONTHLY&quot;.</span></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#You need to use a 24H format for the time of reference retrieval.</span></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#If you do not have an API key for WOS and/or SCP or want to exclude any database,</span></span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#change &quot;TRUE&quot; to &quot;FALSE&quot; in front of the corresponding database (e.g.`wos = FALSE`).</span></span>
-<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a></span>
-<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#Example of what you should see</span></span>
-<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; auto_LitFetchR_setup(task_id = &quot;fish_vibrio&quot;,</span></span>
-<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>                     <span class="co"># when = &quot;WEEKLY&quot;,</span></span>
-<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>                     <span class="co"># time = &quot;14:00&quot;,</span></span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>                     <span class="co"># wos = TRUE,</span></span>
-<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>                     <span class="co"># scp = TRUE,</span></span>
-<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>                     <span class="co"># pmd = TRUE,</span></span>
-<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>                     <span class="co"># directory = &quot;C:/path-to-project-directory&quot;,</span></span>
-<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>                     <span class="co"># dedup = FALSE,</span></span>
-<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>                     <span class="co"># open_file = TRUE)</span></span>
-<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co">#Task scheduled!</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co">#Load LitFetchR</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">library</span>(LitFetchR)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#We recommend choosing the R project directory as the directory in the function. It has to be the directory where &quot;search_list.txt&quot; and &quot;history_search.xlsx&quot; have been saved.</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#We recommend using a single word for the *task_id* or to use underscores &quot;_&quot; to separate words.</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#The retrieval frequency is currently available &quot;DAILY&quot;, &quot;WEEKLY&quot; or &quot;MONTHLY&quot;.</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#You need to use a 24H format for the time of reference retrieval.</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#If you do not have an API key for WOS and/or SCP or want to exclude any database,</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#change &quot;TRUE&quot; to &quot;FALSE&quot; in front of the corresponding database (e.g.`wos = FALSE`).</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#Example of what you should see</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; auto_LitFetchR_setup(task_id = &quot;fish_vibrio&quot;,</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>                     <span class="co"># when = &quot;WEEKLY&quot;,</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>                     <span class="co"># time = &quot;14:00&quot;,</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>                     <span class="co"># wos = TRUE,</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>                     <span class="co"># scp = TRUE,</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>                     <span class="co"># pmd = TRUE,</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>                     <span class="co"># directory = &quot;C:/path-to-project-directory&quot;,</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>                     <span class="co"># dedup = FALSE,</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>                     <span class="co"># open_file = TRUE)</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co">#Task scheduled!</span></span></code></pre></div>
 <p>After running <code>auto_LitFetchR_setup()</code> for the first time,
 four new files will be created:</p>
 <ul>

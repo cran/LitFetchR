@@ -10,9 +10,11 @@
 #'  \item{title}{Character. Publication title.}
 #'  \item{journal}{Character. Publication journal name.}
 #'  \item{volume}{Character. Publication journal volume.}
-#'  \item{issue}{Character. Publication journal issue.}
+#'  \item{number}{Character. Publication journal issue number.}
 #'  \item{abstract}{Character. Publication abstract.}
 #'  \item{doi}{Character. Publication Digital Object Identifier (DOI).}
+#'  \item{pages}{Character. Publication page range (e.g. "179-192").}
+#'  \item{isbn}{Character. ISBN for book chapters (NA for journal articles).}
 #'  \item{source}{Character. Data source.}
 #'  \item{platform_id}{Character. Publication unique identifier in data source.}
 #' }
@@ -31,10 +33,16 @@ extract_pmd_list <- function(search_list_path, directory) {
     dfs_pmd_all <- list()
     # Read the file "search_list.txt".
     lines <- readLines(search_list_path, warn = FALSE)
+    lines <- lines[nzchar(trimws(lines))]
     # Convert file contents into a list of search strings.
-    search_list <- stats::setNames(sub(".*=", "", lines),
+    search_list <- stats::setNames(sub("^[^=]+=", "", lines),
                                    sub("=.*", "", lines))
 
+    ncbi_api_key <- Sys.getenv("ncbi_api_key")
+    ncbi_key_param <- if (nzchar(ncbi_api_key)) paste0("&api_key=", ncbi_api_key) else ""
+    pmd_sleep <- if (nzchar(ncbi_api_key)) 0.1 else 0.34
+
+    total_results_pmd <- 0
     # Loop to fetch data for each search string.
     for (search_query in search_list) {
       # Initializes an empty list for current search.
@@ -49,7 +57,8 @@ extract_pmd_list <- function(search_list_path, directory) {
       search_url_pmd <- paste0(base_url_pmd,
                                "esearch.fcgi?db=pubmed&term=",
                                utils::URLencode(search_query),
-                               "&retmax=1&retmode=json")
+                               "&retmax=1&retmode=json",
+                               ncbi_key_param)
       # Extracts the content of the corresponding API call.
       response_pmd <- jsonlite::fromJSON(get_text_retry(search_url_pmd))
 
@@ -61,7 +70,13 @@ extract_pmd_list <- function(search_list_path, directory) {
 
       # Gives the number of results from the API call.
       max_result_pmd <- as.numeric(response_pmd$esearchresult$count)
-      message(max_result_pmd)
+      total_results_pmd <- total_results_pmd + max_result_pmd
+      message(max_result_pmd, " total results found on PubMed for: ", search_query)
+
+      if (max_result_pmd == 0) {
+        message("No results found on PubMed for the saved seach string.")
+        next
+      }
 
       # Creates the indicator for the number of batches
       # required to get all the references.
@@ -69,7 +84,7 @@ extract_pmd_list <- function(search_list_path, directory) {
       imax_pmd <- ceiling(max_result_pmd / 200)
 
       # STEP 1: Collect all the unique platform IDs in batches
-      for (i in 1:imax_pmd) {
+      for (i in seq_len(imax_pmd)) {
         # Construction of the API call.
         batch_url_pmd <- paste0(
           base_url_pmd,
@@ -77,7 +92,8 @@ extract_pmd_list <- function(search_list_path, directory) {
           utils::URLencode(search_query),
           "&retstart=",
           next_start_pmd,
-          "&retmax=200&retmode=json"
+          "&retmax=200&retmode=json",
+          ncbi_key_param
         )
         response_pmd <- jsonlite::fromJSON(get_text_retry(batch_url_pmd))
         # Check if ID list exists, and extracts the IDs.
@@ -95,7 +111,7 @@ extract_pmd_list <- function(search_list_path, directory) {
         next_start_pmd <- next_start_pmd + 200
 
         # Message to indicate the progress of unique ID batch extraction.
-        message("Finished batch ", i, " for ", search_query)
+        message("Finished batch ", i, " of ", imax_pmd)
 
       }
 
@@ -115,179 +131,172 @@ extract_pmd_list <- function(search_list_path, directory) {
     history_id_path <- file.path(directory, "history_id.xlsx")
     # Combines all results into a single dataframe.
     pmd_df <- dplyr::bind_rows(dfs_pmd_all)
-    # System date time.
+    if (nrow(pmd_df) == 0) {
+      message("No new record from PubMed retrieved.")
+      return(data.frame(author = character(), year = character(),
+                        title = character(), journal = character(),
+                        volume = character(), number = character(),
+                        abstract = character(), doi = character(),
+                        pages = character(), isbn = character(),
+                        source = character(),
+                        platform_id = character(),
+                        stringsAsFactors = FALSE))
+    }
+    # Appends raw IDs to the id_log sheet with platform and timestamp.
     date_suffix <- format(Sys.time(), "%Y-%m-%d-%H%M%S")
-    # Creates a unique name.
-    sheet_name <- paste0("pmd_search", date_suffix)
-    # Adds a sheet with a unique name.
-    openxlsx::addWorksheet(history_id, sheet_name)
-    # Writes data to the sheet.
-    openxlsx::writeData(history_id, sheet_name, pmd_df)
-    # Saves history excel.
-    openxlsx::saveWorkbook(history_id,
-                           file = history_id_path,
-                           overwrite = TRUE)
+    existing_log <- openxlsx::readWorkbook(history_id, sheet = "id_log")
+    new_log_rows <- data.frame(id = pmd_df$PMID, platform = "PubMed",
+                               timestamp = date_suffix, stringsAsFactors = FALSE)
+    openxlsx::writeData(history_id, "id_log", rbind(existing_log, new_log_rows))
     # Makes sure there is no duplicates in the extracted IDs.
     pmid_vec <- unique(pmd_df$PMID)
-    # Extract the IDs retrieved previously.
-    last_list <- readxl::read_excel(history_id_path,
-                                    sheet = "updated_id_list")
+    # Extract the IDs retrieved previously from the in-memory workbook.
+    last_list <- openxlsx::readWorkbook(history_id, sheet = "updated_id_list")
     # Converts the list to a vector.
     last_list_vec <- last_list$id
     # Gets only the new IDs.
     pmd_new <- setdiff(pmid_vec, last_list_vec)
+    message(length(pmd_new), " new records found among ", total_results_pmd, " total results.")
     # Creates a dataframe with only the new IDs.
     pmd_new_id <- data.frame(id = pmd_new)
     # Adds the new IDs to the current list.
     updated_list <- rbind(last_list, pmd_new_id)
-    # Writes the list updated with the new IDs.
-    openxlsx::writeData(history_id,
-                        sheet = "updated_id_list",
-                        x = updated_list)
-    # Saves the updated list.
-    openxlsx::saveWorkbook(history_id,
-                           file = history_id_path,
-                           overwrite = TRUE)
-
-    # STEP 2: Fetch article details using unique platform IDs
-    pubmed_results <- data.frame(author = character(),
-                                 year = character(),
-                                 title = character(),
-                                 journal = character(),
-                                 volume = character(),
-                                 issue = character(),
-                                 abstract = character(),
-                                 doi = character(),
-                                 source = character(),
-                                 platform_id = character(),
-                                 stringsAsFactors = FALSE
-                                 ) # Creates an empty dataframe.
-
-    # Sets up the count to inform user of which reference is being retrieved.
+    # STEP 2: Fetch article details in batches of 200 PMIDs per call
+    pubmed_results <- list()
     num_doi_pmd <- 0
+    base_url_pmd <- "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
+    batches_pmd <- split(pmd_new, ceiling(seq_along(pmd_new) / 200))
+    n_batches_pmd <- length(batches_pmd)
 
-    for (pmid in pmd_new) {
+    for (b in seq_along(batches_pmd)) {
+      batch <- batches_pmd[[b]]
 
-      # API call for one unique ID.
-      base_url_pmd <- "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
       fetch_url <- paste0(base_url_pmd,
                           "efetch.fcgi?db=pubmed&id=",
-                          pmid,
-                          "&retmode=xml")
+                          paste(batch, collapse = ","),
+                          "&retmode=xml",
+                          ncbi_key_param)
       fetch_response <- tryCatch(
         xml2::read_xml(get_text_retry(fetch_url)),
         error = function(e) {
-          message("FAILED PMID=", pmid, " : ", conditionMessage(e))
+          message("FAILED batch starting at PMID ", batch[1], ": ", conditionMessage(e))
           return(NULL)
         }
       )
 
       if (is.null(fetch_response)) {
-        pubmed_results <- rbind(pubmed_results, data.frame(
-          author = NA_character_,
-          year = NA_character_,
-          title = NA_character_,
-          journal = NA_character_,
-          volume = NA_character_,
-          issue = NA_character_,
-          abstract = NA_character_,
-          doi = NA_character_,
-          source = "PubMed",
-          platform_id = pmid,
-          stringsAsFactors = FALSE
-        ))
+        for (pmid in batch) {
+          pubmed_results[[length(pubmed_results) + 1]] <- data.frame(
+            author = NA_character_, year = NA_character_, title = NA_character_,
+            journal = NA_character_, volume = NA_character_, number = NA_character_,
+            abstract = NA_character_, doi = NA_character_, pages = NA_character_,
+            isbn = NA_character_, source = "PubMed",
+            platform_id = pmid, stringsAsFactors = FALSE
+          )
+        }
         next
       }
 
-      # Extracts authors.
-      author_nodes <- xml2::xml_find_all(fetch_response,
-                                         "//AuthorList/Author")
-      pmd_authors <- if (length(author_nodes) > 0) {
-        paste(xml2::xml_text(xml2::xml_find_all(author_nodes, "LastName")),
-              collapse = ", ")
-      } else {
-        NA_character_
+      articles <- xml2::xml_find_all(fetch_response, "//PubmedArticle")
+
+      for (article in articles) {
+
+        pmid <- xml2::xml_text(
+          xml2::xml_find_first(article, ".//MedlineCitation/PMID"), trim = TRUE
+        )
+
+        # Extracts authors.
+        author_nodes <- xml2::xml_find_all(article, ".//AuthorList/Author")
+        pmd_authors <- if (length(author_nodes) > 0) {
+          paste(xml2::xml_text(xml2::xml_find_all(author_nodes, "LastName")),
+                collapse = ", ")
+        } else {
+          NA_character_
+        }
+
+        # Extracts year.
+        year_node <- xml2::xml_find_first(article, ".//PubDate/Year")
+        pmd_year <- xml2::xml_text(year_node, trim = TRUE)
+        pmd_year[pmd_year == ""] <- NA_character_
+
+        # Extracts article title.
+        title_node <- xml2::xml_find_first(article, ".//ArticleTitle")
+        pmd_title <- if (!is.null(title_node) && length(title_node) > 0) {
+          xml2::xml_text(title_node)
+        } else {
+          NA_character_
+        }
+
+        # Extracts journal name.
+        journal_node <- xml2::xml_find_first(article, ".//Journal/Title")
+        pmd_journal <- if (!is.null(journal_node) && length(journal_node) > 0) {
+          xml2::xml_text(journal_node)
+        } else {
+          NA_character_
+        }
+
+        # Extracts volume.
+        volume_node <- xml2::xml_find_first(article, ".//JournalIssue/Volume")
+        pmd_volume <- xml2::xml_text(volume_node, trim = TRUE)
+        if (length(pmd_volume) == 0 || identical(pmd_volume, "")) pmd_volume <- NA_character_
+
+        # Extracts issue.
+        issue_node <- xml2::xml_find_first(article, ".//JournalIssue/Issue")
+        pmd_issue <- xml2::xml_text(issue_node, trim = TRUE)
+        if (length(pmd_issue) == 0 || identical(pmd_issue, "")) pmd_issue <- NA_character_
+
+        # Extracts abstract.
+        abstract_node <- xml2::xml_find_first(article, ".//AbstractText")
+        pmd_abstract <- if (!is.null(abstract_node) && length(abstract_node) > 0) {
+          xml2::xml_text(abstract_node)
+        } else {
+          NA_character_
+        }
+
+        # Extracts DOI.
+        pmd_doi <- xml2::xml_text(
+          xml2::xml_find_first(article, ".//ArticleId[@IdType='doi']"),
+          trim = TRUE
+        )
+        if (length(pmd_doi) == 0 || identical(pmd_doi, "")) pmd_doi <- NA_character_
+
+        # Extracts page range (set to NA if missing).
+        pmd_pages <- xml2::xml_text(
+          xml2::xml_find_first(article, ".//MedlinePgn"), trim = TRUE
+        )
+        if (length(pmd_pages) == 0 || identical(pmd_pages, "")) pmd_pages <- NA_character_
+
+        # Extracts ISBN (set to NA if missing; rare in PubMed, applies to book chapters).
+        pmd_isbn <- xml2::xml_text(
+          xml2::xml_find_first(article, ".//ArticleId[@IdType='isbn']"), trim = TRUE
+        )
+        if (length(pmd_isbn) == 0 || identical(pmd_isbn, "")) pmd_isbn <- NA_character_
+
+        pubmed_results[[length(pubmed_results) + 1]] <- data.frame(
+          author = pmd_authors[1], year = pmd_year[1], title = pmd_title[1],
+          journal = pmd_journal[1], volume = pmd_volume[1], number = pmd_issue[1],
+          abstract = pmd_abstract[1], doi = pmd_doi[1], pages = pmd_pages[1],
+          isbn = pmd_isbn[1], source = "PubMed",
+          platform_id = pmid, stringsAsFactors = FALSE
+        )
+
+        num_doi_pmd <- num_doi_pmd + 1
       }
 
-      # Extracts year.
-      year_node <- xml2::xml_find_first(fetch_response, "//PubDate/Year")
-      pmd_year <- xml2::xml_text(year_node, trim = TRUE)
-      pmd_year[pmd_year == ""] <- NA_character_
-
-      # Extracts article title.
-      title_node <- xml2::xml_find_first(fetch_response, "//ArticleTitle")
-      pmd_title <- if (!is.null(title_node) && length(title_node) > 0) {
-        xml2::xml_text(title_node)
-      } else {
-        NA_character_
-      }
-
-      # Extracts journal name.
-      journal_node <- xml2::xml_find_first(fetch_response, "//Journal/Title")
-      pmd_journal <- if (!is.null(journal_node) && length(journal_node) > 0) {
-        xml2::xml_text(journal_node)
-      } else {
-        NA_character_
-      }
-
-      # Extracts volume.
-      volume_node <- xml2::xml_find_first(fetch_response, "//JournalIssue/Volume")
-      pmd_volume <- xml2::xml_text(volume_node, trim = TRUE)
-      if (length(pmd_volume) == 0 || identical(pmd_volume, "")) {
-        pmd_volume <- NA_character_
-      }
-
-      # Extracts issue.
-      issue_node <- xml2::xml_find_first(fetch_response, "//JournalIssue/Issue")
-      pmd_issue <- xml2::xml_text(issue_node, trim = TRUE)
-      if (length(pmd_issue) == 0 || identical(pmd_issue, "")) {
-        pmd_issue <- NA_character_
-      }
-
-      # Extracts abstract.
-      abstract_node <- xml2::xml_find_first(fetch_response, "//AbstractText")
-      pmd_abstract <- if (!is.null(abstract_node) && length(abstract_node) > 0) {
-        xml2::xml_text(abstract_node)
-      } else {
-        NA_character_
-      }
-
-      # Extracts DOI.
-      pmd_doi <- xml2::xml_text(
-        xml2::xml_find_first(fetch_response, ".//ArticleId[@IdType='doi']"),
-        trim = TRUE
-      )
-      if (length(pmd_doi) == 0 || identical(pmd_doi, "")) {
-        pmd_doi <- NA_character_
-      }
-
-      # Indicates the source platform of the reference.
-      pmd_source <- "PubMed"
-
-      # Store results in a dataframe,
-      #"[1]" is to make sure that each extracted data has the same size.
-      pubmed_results <- rbind(pubmed_results, data.frame(
-        author = pmd_authors[1],
-        year = pmd_year[1],
-        title = pmd_title[1],
-        journal = pmd_journal[1],
-        volume = pmd_volume[1],
-        issue = pmd_issue[1],
-        abstract = pmd_abstract[1],
-        doi = pmd_doi[1],
-        source = pmd_source[1],
-        platform_id = pmid,
-        stringsAsFactors = FALSE
-      ))
-
-      # Increase the counter by 1.
-      num_doi_pmd <- num_doi_pmd + 1
-      # Informs the user of the advancement.
-      message(paste(pmd_doi, num_doi_pmd, "/", length(pmd_new)))
-
-      # Break to prevent API rate limits. (not working when too long)
-      Sys.sleep(0.1)
+      message("Finished batch ", b, " of ", n_batches_pmd,
+              " (", num_doi_pmd, " / ", length(pmd_new), " records retrieved)")
+      Sys.sleep(pmd_sleep)
     }
+
+    pubmed_results <- dplyr::bind_rows(pubmed_results)
+
+    # Writes the list updated with the new IDs only after Step 2 succeeds.
+    openxlsx::writeData(history_id,
+                        sheet = "updated_id_list",
+                        x = updated_list)
+    openxlsx::saveWorkbook(history_id,
+                           file = history_id_path,
+                           overwrite = TRUE)
 
     return(pubmed_results) # Returns the dataframe with all the references.
   } else {
