@@ -16,7 +16,9 @@ knitr::opts_chunk$set(
 # 
 # #Example of what you should see:
 # # > remove_scheduled_task("fish_vibrio")
-# # SUCCESS: The scheduled task "fish_vibrio" was successfully deleted.
-# # Windows task 'fish_vibrio' removed (or did not exist).
+# # Windows task 'fish_vibrio' removed.
+# 
+# #If no task has this name, nothing is removed and you are told so:
+# # Windows task 'fish_vibrio' not found, nothing was removed.
 # 
 

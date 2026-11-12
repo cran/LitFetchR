@@ -11,7 +11,8 @@ manual_fetch(
   directory,
   dedup = FALSE,
   open_file = FALSE,
-  dry_run = FALSE
+  dry_run = FALSE,
+  output_format = c("csv", "ris")
 )
 }
 \arguments{
@@ -26,12 +27,18 @@ manual_fetch(
 
 \item{dedup}{Deduplicates the retrieved references (TRUE or FALSE).}
 
-\item{open_file}{Automatically opens the CSV file after reference retrieval.}
+\item{open_file}{Automatically opens the output file after reference retrieval.}
 
 \item{dry_run}{Simulation run option.}
+
+\item{output_format}{Format of the file of references: \code{"csv"} (default) or
+\code{"ris"}. RIS is read by most reference managers and screening tools,
+for example Covidence, which does not accept CSV files. A RIS file has
+one \code{AU} line per author and always describes journal articles. With
+\code{dedup = TRUE} the deduplicated references are written in the chosen format.}
 }
 \value{
-\code{NULL} (invisibly). Called for its side effects: Create a CSV file with the references metadata, a history file of the references retrieved and a history file of the deduplication (if the option is selected).
+\code{NULL} (invisibly). Called for its side effects: Create a CSV or RIS file with the references metadata, a history file of the references retrieved, a history file of the deduplication (if the option is selected) and a run log (\code{run_log.csv}).
 }
 \description{
 Retrieves references corresponding to the saved search string(s)
@@ -39,6 +46,26 @@ on up to three platforms
 (e.g. \href{https://clarivate.com/academia-government/scientific-and-academic-research/research-discovery-and-referencing/web-of-science/}{Web of Science},
 \href{https://www.elsevier.com/en-au/products/scopus}{Scopus} and
 \href{https://pubmed.ncbi.nlm.nih.gov/}{PubMed}).
+}
+\details{
+Every retrieval is recorded in the file \code{run_log.csv} of \code{directory}
+(one row per saved search and platform, or one row with platform "all" if
+the run could not start, for example because \code{search_list.txt} is invalid).
+It records whether the run was started by hand or by a scheduled task
+(\code{run_mode}). It stores the exact query
+submitted to each platform, the date, the package and R versions, the
+number of results and new records, the status of the request and any
+error message. For PubMed, it also stores the query translation reported
+by PubMed. For Web of Science, it also stores the number of records
+retrieved from each source database.
+
+The history of the references already retrieved (\code{history_id.xlsx}) is
+only updated once the output file has been written. If a platform fails
+(for example an expired API key), the other platforms are still saved,
+a warning names the failed platform(s), and the failed platform is not
+added to the history, so its references are retrieved again by the next
+run. If all the selected platforms fail, an error is raised.
+When there is no new record, no output file is written.
 }
 \examples{
 # This is a "dry run" example.

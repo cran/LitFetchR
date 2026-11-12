@@ -362,8 +362,12 @@ task:</p>
 <span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a></span>
 <span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#Example of what you should see:</span></span>
 <span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co"># &gt; remove_scheduled_task(&quot;fish_vibrio&quot;)</span></span>
-<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co"># SUCCESS: The scheduled task &quot;fish_vibrio&quot; was successfully deleted.</span></span>
-<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co"># Windows task &#39;fish_vibrio&#39; removed (or did not exist).</span></span></code></pre></div>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co"># Windows task &#39;fish_vibrio&#39; removed.</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#If no task has this name, nothing is removed and you are told so:</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co"># Windows task &#39;fish_vibrio&#39; not found, nothing was removed.</span></span></code></pre></div>
+<p>The function reports what actually happened. It checks that the task
+exists before removing it and that it is gone afterwards.</p>
 </div>
 <div id="modify-a-scheduled-task" class="section level2">
 <h2>Modify a scheduled task</h2>
@@ -374,6 +378,10 @@ moment. You can simply:</p>
 <li>Setup a new task → see <a href="https://thomasdumond.github.io/LitFetchR/articles/LitFetchr.html">LitFetchR
 (Tutorial)</a></li>
 </ol>
+<p>A task with the same name is never overwritten by
+<code>auto_LitFetchR_setup()</code>, which is why the old task has to be
+removed first. Your history files and <em>run_log.csv</em> are kept, so
+the new task continues from the references already retrieved.</p>
 </div>
 
 

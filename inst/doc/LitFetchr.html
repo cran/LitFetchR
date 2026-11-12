@@ -362,36 +362,50 @@ R.</em></p></li>
 <li><p>Click <code>Create Project</code></p></li>
 </ul>
 <p>From your new directory, install <code>LitFetchR</code> from
-GitHub:</p>
+CRAN:</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co">#This step can be skipped if `LitFetchR` is already installed</span></span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co">#Install using devtools package</span></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;devtools&quot;</span>)</span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;thomasdumond/LitFetchR&quot;</span>)</span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#or</span></span>
-<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#Install using remotes package</span></span>
-<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;remotes&quot;</span>)</span>
-<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;thomasdumond/LitFetchR&quot;</span>)</span></code></pre></div>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;LitFetchR&quot;</span>)</span></code></pre></div>
+<p>Alternatively, install the development version from GitHub:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co">#Install using devtools package</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;devtools&quot;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;thomasdumond/LitFetchR&quot;</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#or</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#Install using remotes package</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;remotes&quot;</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;thomasdumond/LitFetchR&quot;</span>)</span></code></pre></div>
+<p>Two optional packages are only needed for some functions:</p>
+<ul>
+<li><strong>Deduplication</strong> (<code>dedup = TRUE</code>) uses
+<code>ASySD</code>, which is not on CRAN. Without it, the retrieval
+works with <code>dedup = FALSE</code>:</li>
+</ul>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;remotes&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;camaradesuk/ASySD&quot;</span>)</span></code></pre></div>
+<ul>
+<li><strong>Scheduling on macOS and Linux</strong> uses
+<code>cronR</code>: <code>install.packages(&quot;cronR&quot;)</code>. On Windows,
+the Windows Task Scheduler is used and nothing more is needed.</li>
+</ul>
 <p>Then load the package:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co">#Load `LitFetchR`</span></span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">library</span>(LitFetchR)</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co">#Load `LitFetchR`</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">library</span>(LitFetchR)</span></code></pre></div>
 </div>
 <div id="save-api-keys" class="section level2">
 <h2>Save API keys</h2>
 <p>Save your API keys in your personal R environment:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co">#This step can be skipped if your API keys have already been saved. Repeat this step if your API keys changed.</span></span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#Load `LitFetchR`</span></span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">library</span>(LitFetchR)</span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#Save API keys in your R environment</span></span>
-<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a></span>
-<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#Example of what you should see:</span></span>
-<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; save_api_keys(wos_api_key = &quot;abcd01234&quot;, scp_api_key = &quot;efgh5678&quot;)</span></span>
-<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#Saved key(s) wos_api_key, scp_api_key to -path-to-your-renvironment/.Renviron.</span></span>
-<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#Restart R for the new environment variable(s) to be available.</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co">#This step can be skipped if your API keys have already been saved. Repeat this step if your API keys changed.</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#Load `LitFetchR`</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="fu">library</span>(LitFetchR)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#Save API keys in your R environment</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#Example of what you should see:</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; save_api_keys(wos_api_key = &quot;abcd01234&quot;, scp_api_key = &quot;efgh5678&quot;)</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#Saved key(s) wos_api_key, scp_api_key to -path-to-your-renvironment/.Renviron.</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#Restart R for the new environment variable(s) to be available.</span></span></code></pre></div>
 <p>This will allow <code>LitFetchR</code> to locally access your
 personal API keys while keeping them confidential if you need to share
 your code with collaborators.</p>
@@ -408,9 +422,9 @@ PubMed request rate.</li>
 <p>For instructions on how to obtain each of these, see <a href="https://thomasdumond.github.io/LitFetchR/articles/Get_API_keys.html">Get
 API keys</a>. The optional tokens can be saved at the same time as your
 keys, for example:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">save_api_keys</span>(<span class="at">scp_api_key =</span> <span class="st">&quot;efgh5678&quot;</span>,</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>              <span class="at">scp_insttoken =</span> <span class="st">&quot;your-insttoken&quot;</span>,</span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>              <span class="at">ncbi_api_key =</span> <span class="st">&quot;your-ncbi-key&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">save_api_keys</span>(<span class="at">scp_api_key =</span> <span class="st">&quot;efgh5678&quot;</span>,</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>              <span class="at">scp_insttoken =</span> <span class="st">&quot;your-insttoken&quot;</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>              <span class="at">ncbi_api_key =</span> <span class="st">&quot;your-ncbi-key&quot;</span>)</span></code></pre></div>
 <p>As mentioned by R, it is important to restart your session before
 continuing:</p>
 <p><code>Session</code>&gt;<code>Restart R</code></p>
@@ -423,63 +437,76 @@ API keys</a>.</em></p>
 <h2>Save the review search string(s)</h2>
 <p>The interactive <code>create_save_search()</code> function will guide
 you through its workflow. Here is an example of what you should see:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co">#Load LitFetchR</span></span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">library</span>(LitFetchR)</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#The following function can help to create your search string(s)</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#It has to be used to save your search string(s), we recommend choosing the R project directory as the directory in the function.</span></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co"># Example of what you should see building the search: fish AND &quot;vibrio harveyi&quot; AND diagnostic</span></span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#</span></span>
-<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co"># &gt; create_save_search(wos = TRUE,</span></span>
-<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#                      scp = TRUE,</span></span>
-<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#                      pmd = TRUE,</span></span>
-<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#                      directory = &quot;C:/path-to-project-directory&quot;)</span></span>
-<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#</span></span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co"># History had been created.</span></span>
-<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co"># Enter your search string (or &#39;summary&#39; or &#39;exit&#39;): fish</span></span>
-<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co"># [1] &quot;fish&quot;</span></span>
-<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co"># [1] &quot;Web of Science: 1793296 results&quot;</span></span>
-<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co"># [1] &quot;Scopus: 718644 results&quot;</span></span>
-<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co"># [1] &quot;PubMed: 384742 results&quot;</span></span>
-<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co"># Enter your search string (or &#39;summary&#39; or &#39;exit&#39;): fish AND &quot;vibrio harveyi&quot;</span></span>
-<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co"># [1] &quot;fish AND \&quot;vibrio harveyi\&quot;&quot;</span></span>
-<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co"># [1] &quot;Web of Science: 2084 results&quot;</span></span>
-<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="co"># [1] &quot;Scopus: 1080 results&quot;</span></span>
-<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="co"># [1] &quot;PubMed: 727 results&quot;</span></span>
-<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="co"># Enter your search string (or &#39;summary&#39; or &#39;exit&#39;): fish AND &quot;vibrio harveyi&quot; AND diagnostic</span></span>
-<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a><span class="co"># [1] &quot;fish AND \&quot;vibrio harveyi\&quot; AND diagnostic&quot;</span></span>
-<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a><span class="co"># [1] &quot;Web of Science: 126 results&quot;</span></span>
-<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a><span class="co"># [1] &quot;Scopus: 22 results&quot;</span></span>
-<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a><span class="co"># [1] &quot;PubMed: 106 results&quot;</span></span>
-<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a><span class="co"># Enter your search string (or &#39;summary&#39; or &#39;exit&#39;): summary</span></span>
-<span id="cb5-31"><a href="#cb5-31" tabindex="-1"></a><span class="co">#                                Search_Term Results_WOS Results_SCP Results_PMD</span></span>
-<span id="cb5-32"><a href="#cb5-32" tabindex="-1"></a><span class="co"># 1                                     fish     1793296      718644      384742</span></span>
-<span id="cb5-33"><a href="#cb5-33" tabindex="-1"></a><span class="co"># 2                fish AND &quot;vibrio harveyi&quot;        2084        1080         727</span></span>
-<span id="cb5-34"><a href="#cb5-34" tabindex="-1"></a><span class="co"># 3 fish AND &quot;vibrio harveyi&quot; AND diagnostic         126          22         106</span></span>
-<span id="cb5-35"><a href="#cb5-35" tabindex="-1"></a><span class="co"># Select the index number for the search string to use in automated retrieval: 3</span></span>
-<span id="cb5-36"><a href="#cb5-36" tabindex="-1"></a><span class="co"># </span></span>
-<span id="cb5-37"><a href="#cb5-37" tabindex="-1"></a><span class="co"># Selected search string: fish AND &quot;vibrio harveyi&quot; AND diagnostic </span></span>
-<span id="cb5-38"><a href="#cb5-38" tabindex="-1"></a><span class="co"># Do you want to save the search string for future use? (yes/no): yes</span></span>
-<span id="cb5-39"><a href="#cb5-39" tabindex="-1"></a><span class="co"># Enter a name for the search identification: fish_vibrio</span></span>
-<span id="cb5-40"><a href="#cb5-40" tabindex="-1"></a><span class="co"># Search string saved successfully.</span></span>
-<span id="cb5-41"><a href="#cb5-41" tabindex="-1"></a><span class="co"># Enter your search string (or &#39;summary&#39; or &#39;exit&#39;): exit</span></span>
-<span id="cb5-42"><a href="#cb5-42" tabindex="-1"></a><span class="co"># Exiting search tool.</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co">#Load LitFetchR</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">library</span>(LitFetchR)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#The following function can help to create your search string(s)</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#It has to be used to save your search string(s), we recommend choosing the R project directory as the directory in the function.</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co"># Example of what you should see building the search: fish AND &quot;vibrio harveyi&quot; AND diagnostic</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co"># &gt; create_save_search(wos = TRUE,</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#                      scp = TRUE,</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#                      pmd = TRUE,</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#                      directory = &quot;C:/path-to-project-directory&quot;)</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co"># History had been created.</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co"># Enter your search string (or &quot;summary&quot; or &quot;exit&quot;): fish</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co"># [1] &quot;fish&quot;</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="co"># [1] &quot;Web of Science: 1793296 results&quot;</span></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co"># [1] &quot;Scopus: 718644 results&quot;</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="co"># [1] &quot;PubMed: 384742 results&quot;</span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co"># Enter your search string (or &quot;summary&quot; or &quot;exit&quot;): fish AND &quot;vibrio harveyi&quot;</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co"># [1] &quot;fish AND \&quot;vibrio harveyi\&quot;&quot;</span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a><span class="co"># [1] &quot;Web of Science: 2084 results&quot;</span></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a><span class="co"># [1] &quot;Scopus: 1080 results&quot;</span></span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a><span class="co"># [1] &quot;PubMed: 727 results&quot;</span></span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a><span class="co"># Enter your search string (or &quot;summary&quot; or &quot;exit&quot;): fish AND &quot;vibrio harveyi&quot; AND diagnostic</span></span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a><span class="co"># [1] &quot;fish AND \&quot;vibrio harveyi\&quot; AND diagnostic&quot;</span></span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a><span class="co"># [1] &quot;Web of Science: 126 results&quot;</span></span>
+<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a><span class="co"># [1] &quot;Scopus: 22 results&quot;</span></span>
+<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a><span class="co"># [1] &quot;PubMed: 106 results&quot;</span></span>
+<span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a><span class="co"># Enter your search string (or &quot;summary&quot; or &quot;exit&quot;): summary</span></span>
+<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a><span class="co">#                                Search_Term Results_WOS Results_SCP Results_PMD</span></span>
+<span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a><span class="co"># 1                                     fish     1793296      718644      384742</span></span>
+<span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a><span class="co"># 2                fish AND &quot;vibrio harveyi&quot;        2084        1080         727</span></span>
+<span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a><span class="co"># 3 fish AND &quot;vibrio harveyi&quot; AND diagnostic         126          22         106</span></span>
+<span id="cb7-35"><a href="#cb7-35" tabindex="-1"></a><span class="co"># Do you want to save a search string for automated retrieval? (yes/no, Enter to cancel): yes</span></span>
+<span id="cb7-36"><a href="#cb7-36" tabindex="-1"></a><span class="co"># Select the index number of the search string to save (1 to 3, Enter to cancel): 3</span></span>
+<span id="cb7-37"><a href="#cb7-37" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb7-38"><a href="#cb7-38" tabindex="-1"></a><span class="co"># Selected search string: fish AND &quot;vibrio harveyi&quot; AND diagnostic</span></span>
+<span id="cb7-39"><a href="#cb7-39" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb7-40"><a href="#cb7-40" tabindex="-1"></a><span class="co"># Enter a name for the search identification (Enter to cancel): fish_vibrio</span></span>
+<span id="cb7-41"><a href="#cb7-41" tabindex="-1"></a><span class="co"># Search string saved successfully.</span></span>
+<span id="cb7-42"><a href="#cb7-42" tabindex="-1"></a><span class="co"># Enter your search string (or &quot;summary&quot; or &quot;exit&quot;): exit</span></span>
+<span id="cb7-43"><a href="#cb7-43" tabindex="-1"></a><span class="co"># Exiting search tool.</span></span></code></pre></div>
+<p>Typing <code>exit</code> before any search string was saved offers to
+save one, so a search is not lost by mistake. Every question can be
+cancelled by pressing Enter, and an invalid answer is asked again.</p>
+<p><em>Exclusions: type <code>NOT</code> or <code>AND NOT</code>,
+<code>LitFetchR</code> writes the exclusion the way each platform
+requires (<code>AND NOT</code> for Scopus and <code>NOT</code> for
+PubMed and Web of Science). Phrases between double quotes are never
+changed.</em></p>
 <p>After using <code>create_save_search()</code>, two new files will
 appear in your directory:</p>
 <ul>
 <li><p>search_list.txt</p>
 <p><em>This file contains the name and search string that you saved
-using <code>create_save_search()</code>. It is an essential file to
+using <code>create_save_search()</code>, one
+<code>name=search string</code> per line. It is an essential file to
 retrieve the reference later. If you modify the search string in this
 file, the modified search string will be used for future reference
-retrieval.</em></p></li>
+retrieval. The file is checked before each retrieval and the run stops
+with a clear message if it is missing, empty or malformed (for example a
+line without “=” or a name used twice). The search string actually used
+is written to “run_log.csv” at each run.</em></p></li>
 <li><p>history_search.xlsx</p>
-<p><em>This file contains all the search that you run when using the
-function <code>create_save_search()</code>. Each time you run the
-function, it creates a new sheet named with the current date and saves
-both the search string sent to the literature platforms, and the number
-of results that they returned.</em></p></li>
+<p><em>This file contains all the searches that you ran when using the
+function <code>create_save_search()</code>, with the search string sent
+to the literature platforms, the number of results that they returned
+and the time of the search. Each run of the function adds rows to the
+same sheet.</em></p></li>
 </ul>
 <p>If you already validated your review search string, use
 <code>create_save_search()</code> to save the search string and setup
@@ -491,59 +518,122 @@ retrieval.</p>
 <p>The automated reference retrieval uses either Windows Task Scheduler
 or Cron (Mac/Linux). You do not have to specify it,
 <code>LitFetchR</code> will detect the system and setup the task for you
-using the following:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co">#Load LitFetchR</span></span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">library</span>(LitFetchR)</span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#We recommend choosing the R project directory as the directory in the function. It has to be the directory where &quot;search_list.txt&quot; and &quot;history_search.xlsx&quot; have been saved.</span></span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#We recommend using a single word for the *task_id* or to use underscores &quot;_&quot; to separate words.</span></span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#The retrieval frequency is currently available &quot;DAILY&quot;, &quot;WEEKLY&quot; or &quot;MONTHLY&quot;.</span></span>
-<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#You need to use a 24H format for the time of reference retrieval.</span></span>
-<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#If you do not have an API key for WOS and/or SCP or want to exclude any database,</span></span>
-<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#change &quot;TRUE&quot; to &quot;FALSE&quot; in front of the corresponding database (e.g.`wos = FALSE`).</span></span>
-<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a></span>
-<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#Example of what you should see</span></span>
-<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; auto_LitFetchR_setup(task_id = &quot;fish_vibrio&quot;,</span></span>
-<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>                     <span class="co"># when = &quot;WEEKLY&quot;,</span></span>
-<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>                     <span class="co"># time = &quot;14:00&quot;,</span></span>
-<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>                     <span class="co"># wos = TRUE,</span></span>
-<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>                     <span class="co"># scp = TRUE,</span></span>
-<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>                     <span class="co"># pmd = TRUE,</span></span>
-<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>                     <span class="co"># directory = &quot;C:/path-to-project-directory&quot;,</span></span>
-<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>                     <span class="co"># dedup = FALSE,</span></span>
-<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>                     <span class="co"># open_file = TRUE)</span></span>
-<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co">#Task scheduled!</span></span></code></pre></div>
-<p>After running <code>auto_LitFetchR_setup()</code> for the first time,
-four new files will be created:</p>
+using the following. On macOS and Linux the package <code>cronR</code>
+must be installed.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co">#Load LitFetchR</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">library</span>(LitFetchR)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#We recommend choosing the R project directory as the directory in the function. It has to be the directory where &quot;search_list.txt&quot; and &quot;history_search.xlsx&quot; have been saved.</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#We recommend using a single word for the *task_id* or to use underscores &quot;_&quot; to separate words.</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#The retrieval frequency is currently available &quot;DAILY&quot;, &quot;WEEKLY&quot; or &quot;MONTHLY&quot;.</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#You need to use a 24H format for the time of reference retrieval.</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#For &quot;WEEKLY&quot;, `day` is the weekday (MON, TUE, WED, THU, FRI, SAT or SUN).</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#For &quot;MONTHLY&quot;, `day` is the day of the month (1 to 28).</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#If you do not give `day`, the weekday (or day of the month) of today is used.</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#If you do not have an API key for WOS and/or SCP or want to exclude any database,</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#change &quot;TRUE&quot; to &quot;FALSE&quot; in front of the corresponding database (e.g.`wos = FALSE`).</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#Example of what you should see</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt; auto_LitFetchR_setup(task_id = &quot;fish_vibrio&quot;,</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>                     <span class="co"># when = &quot;WEEKLY&quot;,</span></span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a>                     <span class="co"># time = &quot;14:00&quot;,</span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a>                     <span class="co"># day = &quot;MON&quot;,</span></span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a>                     <span class="co"># wos = TRUE,</span></span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a>                     <span class="co"># scp = TRUE,</span></span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a>                     <span class="co"># pmd = TRUE,</span></span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a>                     <span class="co"># directory = &quot;C:/path-to-project-directory&quot;,</span></span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a>                     <span class="co"># dedup = FALSE,</span></span>
+<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a>                     <span class="co"># open_file = TRUE)</span></span>
+<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a><span class="co">#To get a RIS file instead of a CSV file (for example for Covidence), add `output_format = &quot;ris&quot;`.</span></span>
+<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a><span class="co">#Task scheduled!</span></span>
+<span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a><span class="co">#  Task name:  fish_vibrio</span></span>
+<span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a><span class="co">#  Recurrence: weekly on Monday at 14:00</span></span>
+<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a><span class="co">#  Next run:   (date and time of the next run)</span></span>
+<span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a><span class="co">#  Status:     Ready</span></span></code></pre></div>
+<p><code>Task scheduled!</code> is only shown after the scheduler
+accepted the task and the task was read back from it. <strong>Check the
+summary that follows</strong>: it is your proof that the retrieval will
+run. If the scheduler refuses the task, the function stops and shows the
+message of the scheduler. If the task cannot be confirmed, a warning is
+shown instead. A task with the same name is never overwritten, remove it
+first with <code>remove_scheduled_task()</code>.</p>
+<p>After running <code>auto_LitFetchR_setup()</code>, one new file is
+created in your directory:</p>
 <ul>
-<li><p>history_id.xlsx</p>
-<p><em>This file contains all the databases unique identifiers
-(e.g. PMID or SCOPUS_ID). These are saved and used at each reference
-retrieval to only extract the references that were not retrieved
-before.</em></p></li>
-<li><p>history_dedup_YYYY_MM_HHMMSS.xlsx (if dedup = TRUE)</p>
-<p><em>This file contains the history of each step of the deduplication,
-using the package ASySD.</em></p></li>
-<li><p>citationsCSV_YYYY_MM_HHMMSS.CSV</p>
-<p><em>This file contains the list of references retrieved from the
-search conducted at the date referenced in the name of the file. It is a
-CSV file, ready to be imported into the screening tool of your choice or
-in your reference manager. If the deduplication option was selected
-(dedup = TRUE), this file contains the unique dedupicated references.
-This file automatically opens after the reference retrieval ends if the
-corresponding option is selected (open_file = TRUE).</em></p></li>
 <li><p>auto_LitFetchR_code_READ_ONLY.R</p>
 <p><em>This file contains the code that is automatically run by the
 scheduled task (uses the function <code>manual_fetch()</code>). It is
 set as “READ ONLY” to avoid accidental modification that would impair
 the scheduled task action. If you deleted this file by accident, use the
 <code>auto_LitFetchR_setup()</code> to create a new task and a new code
-file.</em></p></li>
+file. The script gives the name of the task to the run log and ends with
+a non-zero exit status if the run failed or finished with a
+problem.</em></p></li>
 </ul>
-<p>Each time <em>auto_LitFetchR_code(READ_ONLY).R</em> runs, new unique
-<em>history_dedup_</em> and <em>citationCSV_</em> files are created and
-<em>history_id</em> is updated.</p>
+<p>Each time the task runs, the following files are created or
+updated:</p>
+<ul>
+<li><p>history_id.xlsx</p>
+<p><em>This file contains all the databases unique identifiers
+(e.g. PMID or SCOPUS_ID). These are saved and used at each reference
+retrieval to only extract the references that were not retrieved before.
+Identifiers are added only after the output file was written, and only
+for the references actually retrieved. A platform that failed, or a run
+that could not write its output, therefore never marks references as
+seen: they are retrieved at the next run.</em></p></li>
+<li><p>run_log.csv</p>
+<p><em>This file records every run, manual or scheduled, with one row
+per saved search and platform: the date and time, the versions of
+LitFetchR and R, the run mode (<code>manual</code> or
+<code>scheduled:&lt;task name&gt;</code>), the search string as read
+from “search_list.txt”, the exact query sent to the platform, the number
+of results and of new references, the status (<code>success</code>,
+<code>no_results</code>, <code>partial</code> or <code>error</code>) and
+the error message if any. For PubMed it also stores the query
+translation returned by the platform and for Web of Science the number
+of references per source database. Open it to check that your scheduled
+task is running and that no platform failed.</em></p></li>
+<li><p>citationsCSV_YYYY_MM_HHMMSS.CSV (or
+citationsRIS_YYYY_MM_HHMMSS.ris)</p>
+<p><em>This file contains the list of references retrieved from the
+search conducted at the date referenced in the name of the file. It is a
+CSV file, ready to be imported into the screening tool of your choice or
+in your reference manager. If the deduplication option was selected
+(dedup = TRUE), this file contains the unique dedupicated references.
+This file automatically opens after the reference retrieval ends if the
+corresponding option is selected (open_file = TRUE). When no reference
+is new, no file is written. The default format is CSV. Use
+<code>output_format = &quot;ris&quot;</code> in <code>manual_fetch()</code> or
+<code>auto_LitFetchR_setup()</code> for a RIS file, which tools such as
+Covidence require (the format of a task is fixed when it is created:
+remove the task and create it again to change it).</em></p></li>
+<li><p>history_dedup_YYYY_MM_HHMMSS.xlsx (if dedup = TRUE)</p>
+<p><em>This file contains the history of each step of the deduplication,
+using the package ASySD.</em></p></li>
+</ul>
 <p><strong>Congratulations! Your automated reference retrieval is ready
 to work!</strong></p>
+</div>
+<div id="good-to-know-about-scheduled-retrieval" class="section level2">
+<h2>Good to know about scheduled retrieval</h2>
+<ul>
+<li>The task only runs while the computer is on and you are logged in. A
+run missed for this reason loses nothing: new references are found by
+their identifier and not by date, so the next run retrieves them.</li>
+<li>If one platform fails (for example an expired API key), the other
+platforms continue. The failed platform is marked <code>error</code> in
+“run_log.csv” and its references are retrieved at the next run.</li>
+<li>If you stop receiving files, open “run_log.csv” first. Rows with
+<code>error</code> or <code>partial</code> give the reason. A task that
+was disabled later is not detected by <code>LitFetchR</code>, check it
+in your task scheduler.</li>
+<li>Avoid running <code>manual_fetch()</code> in the same directory at
+the time a scheduled run is due.</li>
+<li>On Windows, the Task Scheduler limits the length of the command it
+stores. A project folder with a very long path (for example deep inside
+a synchronised cloud folder) is refused with a message saying so. Use a
+folder with a shorter path, for example
+<code>C:/reviews/my_review</code>.</li>
+</ul>
 </div>
 <div id="see-also" class="section level2">
 <h2>See also</h2>

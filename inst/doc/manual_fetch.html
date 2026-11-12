@@ -357,62 +357,93 @@ after reading <a href="https://thomasdumond.github.io/LitFetchR/articles/LitFetc
 <code>create_save_search()</code> as the following function needs to
 access the file <em>search_list.txt</em>, see <a href="https://thomasdumond.github.io/LitFetchR/articles/LitFetchr.html">LitFetchR
 (Tutorial)</a>.</p>
+<p>The optional deduplication (<code>dedup = TRUE</code>) needs the
+package <code>ASySD</code>, which is not on CRAN. Install it with
+<code>remotes::install_github(&quot;camaradesuk/ASySD&quot;)</code>, or use
+<code>dedup = FALSE</code>.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Load LitFetchR</span></span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">library</span>(LitFetchR)</span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
 <span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co"># Retrieve the list of references corresponding to your saved search string(s)</span></span>
 <span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#We recommend choosing the R project directory as the directory in the function. It has to be the directory where &quot;search_list.txt&quot; and &quot;history_search.xlsx&quot; have been saved.</span></span>
 <span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co"># Example of what you should see: </span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co"># Example of what you should see (a later run, the history files already exist):</span></span>
 <span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co"># &gt; manual_fetch(wos = TRUE,</span></span>
 <span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#                scp = TRUE,</span></span>
 <span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#                pmd = TRUE,</span></span>
 <span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#                directory = &quot;C:/path-to-project-directory&quot;,</span></span>
 <span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#                dedup = TRUE,</span></span>
 <span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#                open_file = FALSE)</span></span>
-<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co"># [1] 126</span></span>
-<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co"># Finished batch number 1</span></span>
-<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co"># Finished batch number 2</span></span>
-<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co"># [1] &quot;10.1016/j.aaf.2023.11.002 1 / 126&quot;</span></span>
-<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co"># [1] &quot;10.3390/fishes10090439 2 / 126&quot;</span></span>
-<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co"># [FOR THE PURPOSE OF THIS EXAMPLE WE ARE NOT SHOWING EACH LINE OF THE COMMAND]</span></span>
-<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co"># [THE REMOVED LINES CORRESPOND TO MOST OF THE REFERENCE RETRIEVAL COUNTING]</span></span>
-<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="co"># [1] &quot;NA 125 / 126&quot;</span></span>
-<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="co"># [1] &quot;NA 126 / 126&quot;</span></span>
-<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="co"># [1] 22</span></span>
-<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a><span class="co"># Finished batch number 1</span></span>
-<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="co"># File already exists</span></span>
-<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a><span class="co"># [1] &quot;10.1007/s12602-023-10207-x 1 / 22&quot;</span></span>
-<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a><span class="co"># [1] &quot;10.1016/j.fsi.2025.110189 2 / 22&quot;</span></span>
-<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a><span class="co"># [FOR THE PURPOSE OF THIS EXAMPLE WE ARE NOT SHOWING EACH LINE OF THE COMMAND]</span></span>
-<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a><span class="co"># [THE REMOVED LINES CORRESPOND TO MOST OF THE REFERENCE RETRIEVAL COUNTING]</span></span>
-<span id="cb2-30"><a href="#cb2-30" tabindex="-1"></a><span class="co"># [1] &quot;10.1111/j.1472-765X.2010.02894.x 21 / 22&quot;</span></span>
-<span id="cb2-31"><a href="#cb2-31" tabindex="-1"></a><span class="co"># [1] &quot;NA 22 / 22&quot;</span></span>
-<span id="cb2-32"><a href="#cb2-32" tabindex="-1"></a><span class="co"># [1] 106</span></span>
-<span id="cb2-33"><a href="#cb2-33" tabindex="-1"></a><span class="co"># Finished batch 1 for fish AND &quot;vibrio harveyi&quot; AND diagnostic</span></span>
-<span id="cb2-34"><a href="#cb2-34" tabindex="-1"></a><span class="co"># File already exists</span></span>
-<span id="cb2-35"><a href="#cb2-35" tabindex="-1"></a><span class="co"># [1] &quot;10.1016/j.fsi.2025.110503 1 / 106&quot;</span></span>
-<span id="cb2-36"><a href="#cb2-36" tabindex="-1"></a><span class="co"># [1] &quot;10.1016/j.fsi.2025.110501 2 / 106&quot;</span></span>
-<span id="cb2-37"><a href="#cb2-37" tabindex="-1"></a><span class="co"># [FOR THE PURPOSE OF THIS EXAMPLE WE ARE NOT SHOWING EACH LINE OF THE COMMAND][1] &quot;NA 105 / 106&quot;</span></span>
-<span id="cb2-38"><a href="#cb2-38" tabindex="-1"></a><span class="co"># [THE REMOVED LINES CORRESPOND TO MOST OF THE REFERENCE RETRIEVAL COUNTING]</span></span>
-<span id="cb2-39"><a href="#cb2-39" tabindex="-1"></a><span class="co"># [1] &quot;NA 106 / 106&quot;</span></span>
-<span id="cb2-40"><a href="#cb2-40" tabindex="-1"></a><span class="co"># Warning: The following columns are missing: pages, number, record_id, isbn</span></span>
-<span id="cb2-41"><a href="#cb2-41" tabindex="-1"></a><span class="co"># formatting data...</span></span>
-<span id="cb2-42"><a href="#cb2-42" tabindex="-1"></a><span class="co"># identifying potential duplicates...</span></span>
-<span id="cb2-43"><a href="#cb2-43" tabindex="-1"></a><span class="co"># identified duplicates!</span></span>
-<span id="cb2-44"><a href="#cb2-44" tabindex="-1"></a><span class="co"># flagging potential pairs for manual dedup...</span></span>
-<span id="cb2-45"><a href="#cb2-45" tabindex="-1"></a><span class="co"># Joining with `by = join_by(duplicate_id.x, duplicate_id.y)`</span></span>
-<span id="cb2-46"><a href="#cb2-46" tabindex="-1"></a><span class="co"># 254 citations loaded...</span></span>
-<span id="cb2-47"><a href="#cb2-47" tabindex="-1"></a><span class="co"># 14 duplicate citations removed...</span></span>
-<span id="cb2-48"><a href="#cb2-48" tabindex="-1"></a><span class="co"># 240 unique citations remaining!</span></span>
-<span id="cb2-49"><a href="#cb2-49" tabindex="-1"></a><span class="co"># Deduplication script has been executed, concatenated deduplicated references had been exported.</span></span>
-<span id="cb2-50"><a href="#cb2-50" tabindex="-1"></a><span class="co"># Warning message:</span></span>
-<span id="cb2-51"><a href="#cb2-51" tabindex="-1"></a><span class="co"># In add_missing_cols(raw_citations) :</span></span>
-<span id="cb2-52"><a href="#cb2-52" tabindex="-1"></a><span class="co">#   Search contains missing values for the record_id column. A record_id will be created using row numbers</span></span></code></pre></div>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co"># 154 total results found on Web of Science for: fish AND &quot;vibrio harveyi&quot; AND diagnostic</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co"># Finished batch 1 of 2</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co"># Finished batch 2 of 2</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co"># Updating existing history_id.xlsx.</span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co"># 149 new records found among 154 total results.</span></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co"># 24 total results found on Scopus for: fish AND &quot;vibrio harveyi&quot; AND diagnostic</span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co"># Finished batch 1 of 1</span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="co"># Updating existing history_id.xlsx.</span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="co"># 22 new records found among 24 total results.</span></span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="co"># 110 total results found on PubMed for: fish AND &quot;vibrio harveyi&quot; AND diagnostic</span></span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a><span class="co"># Finished batch 1 of 1</span></span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="co"># Updating existing history_id.xlsx.</span></span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a><span class="co"># 104 new records found among 110 total results.</span></span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a><span class="co"># Finished batch 1 of 1 (104 / 104 records retrieved)</span></span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a><span class="co"># Warning: The following columns are missing: record_id</span></span>
+<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a><span class="co"># formatting data...</span></span>
+<span id="cb2-30"><a href="#cb2-30" tabindex="-1"></a><span class="co"># identifying potential duplicates...</span></span>
+<span id="cb2-31"><a href="#cb2-31" tabindex="-1"></a><span class="co"># identified duplicates!</span></span>
+<span id="cb2-32"><a href="#cb2-32" tabindex="-1"></a><span class="co"># 275 citations loaded...</span></span>
+<span id="cb2-33"><a href="#cb2-33" tabindex="-1"></a><span class="co"># 27 duplicate citations removed...</span></span>
+<span id="cb2-34"><a href="#cb2-34" tabindex="-1"></a><span class="co"># 248 unique citations remaining!</span></span>
+<span id="cb2-35"><a href="#cb2-35" tabindex="-1"></a><span class="co"># Deduplication script has been executed, concatenated deduplicated references had been exported.</span></span>
+<span id="cb2-36"><a href="#cb2-36" tabindex="-1"></a><span class="co"># Warning message:</span></span>
+<span id="cb2-37"><a href="#cb2-37" tabindex="-1"></a><span class="co"># In add_missing_cols(raw_citations) :</span></span>
+<span id="cb2-38"><a href="#cb2-38" tabindex="-1"></a><span class="co">#   Search contains missing values for the record_id column. A record_id will be created using row numbers</span></span>
+<span id="cb2-39"><a href="#cb2-39" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb2-40"><a href="#cb2-40" tabindex="-1"></a><span class="co"># Run log saved in C:/path-to-project-directory/run_log.csv</span></span></code></pre></div>
 <p>After running <code>manual_fetch()</code>, new unique
-<em>history_dedup_</em> and <em>citationCSV_</em> files are created and
-<em>history_id</em> is updated. See bottom of the page <a href="https://thomasdumond.github.io/LitFetchR/articles/LitFetchr.html">LitFetchR
+<em>history_dedup_</em> and <em>citationsCSV_</em> files are created,
+<em>history_id</em> is updated and one row per saved search and platform
+is added to <em>run_log.csv</em>. When no reference is new, the function
+reports it (<code>No new records: no output file written.</code>) and no
+output file is written. See bottom of the page <a href="https://thomasdumond.github.io/LitFetchR/articles/LitFetchr.html">LitFetchR
 (Tutorial)</a> for more information about those files.</p>
+</div>
+<div id="output-format" class="section level2">
+<h2>Output format</h2>
+<p>By default the references are written to a CSV file
+(<em>citationsCSV_YYYY_MM_HHMMSS.csv</em>). Some tools do not accept
+CSV, for example Covidence, which imports RIS files. Use
+<code>output_format = &quot;ris&quot;</code> to get a RIS file
+(<em>citationsRIS_YYYY_MM_HHMMSS.ris</em>) instead:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">manual_fetch</span>(<span class="at">wos =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>             <span class="at">scp =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>             <span class="at">pmd =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>             <span class="at">directory =</span> <span class="st">&quot;C:/path-to-project-directory&quot;</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>             <span class="at">dedup =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>             <span class="at">output_format =</span> <span class="st">&quot;ris&quot;</span>)</span></code></pre></div>
+<p>The RIS file has one record per reference, with one author line per
+author. The platforms give the authors as surnames, so initials are not
+included. The same argument exists in
+<code>auto_LitFetchR_setup()</code>. A scheduled task keeps the format
+it was created with: to change it, remove the task and create it
+again.</p>
+</div>
+<div id="if-something-goes-wrong" class="section level2">
+<h2>If something goes wrong</h2>
+<ul>
+<li><em>search_list.txt</em> is checked before any platform is queried.
+A missing, empty or malformed file (for example a line without “=” or a
+name used twice) stops the run with a message.</li>
+<li>Each platform is queried independently. If one fails (for example an
+expired API key), you get a warning, the other platforms continue, and
+the failed platform is marked <code>error</code> in
+<em>run_log.csv</em>. Its references are not marked as seen, so they are
+retrieved at the next run. The run stops only when every selected
+platform fails.</li>
+<li>The output file is written before <em>history_id.xlsx</em> is
+updated.</li>
+</ul>
 </div>
 
 
