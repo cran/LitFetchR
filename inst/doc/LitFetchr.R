@@ -120,4 +120,5 @@ knitr::opts_chunk$set(
 # #  Recurrence: weekly on Monday at 14:00
 # #  Next run:   (date and time of the next run)
 # #  Status:     Ready
+# #  Missed run: not made up (computer off or asleep). The next run retrieves the references, or use manual_fetch().
 

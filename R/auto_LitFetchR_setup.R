@@ -16,7 +16,19 @@
 #' warning is given instead of the success message. Check the summary: it is
 #' the only evidence that automatic retrieval will run.
 #'
-#' The scheduled task runs only while the computer is on and you are logged in.
+#' The scheduled task runs only while the computer is on and you are logged in,
+#' on battery power or plugged in. A run missed because the computer was off or
+#' asleep is not made up. No reference is lost, because new references are found
+#' by their identifier and not by date: the next scheduled run retrieves them,
+#' or run [manual_fetch()] to get them straight away. Windows tasks created with
+#' version 1.1.0 or earlier do not run on battery power: remove them with
+#' [remove_scheduled_task()] and create them again to change this.
+#'
+#' On Windows, a window opens while the task runs and says what it is. It can
+#' be ignored or minimised and closes by itself at the end. Closing it stops
+#' the run: no reference is lost, but the stopped run may be missing from
+#' `run_log.csv`.
+#'
 #' Each run is recorded in `run_log.csv` (see [manual_fetch()]) with the name
 #' of the task in the column `run_mode`. When a run fails, or finishes with
 #' problems on one platform, it ends with a non-zero exit status, which the
@@ -209,6 +221,7 @@ auto_LitFetchR_setup <- function(task_id = "task_id",
   lines <- c(
     lines,
     "# Script written by LitFetchR::auto_LitFetchR_setup(), do not edit.",
+    if (is_win) win_window_notice(task_id),
     sprintf("Sys.setenv(LITFETCHR_TASK_ID = %s)",
             encodeString(task_id, quote = "\"")),
     "run_ok <- TRUE",
@@ -280,7 +293,8 @@ auto_LitFetchR_setup <- function(task_id = "task_id",
       if (!is.null(info$start_date) && !is.na(info$start_date))
         sprintf("  Start date: %s", info$start_date),
       sprintf("  Next run:   %s", next_run),
-      sprintf("  Status:     %s", if (is.na(info$status)) "unknown" else info$status)
+      sprintf("  Status:     %s", if (is.na(info$status)) "unknown" else info$status),
+      missed_run_note
     )
     if (length(diffs) || next_run %in% c("not available", "N/A")) {
       warning("The task '", task_id, "' exists but is NOT confirmed as ",
@@ -311,7 +325,8 @@ auto_LitFetchR_setup <- function(task_id = "task_id",
             sprintf("  Task name:  %s\n", task_id),
             sprintf("  Recurrence: %s\n", describe_schedule(when, day, time)),
             if (!is.na(entry$schedule_line))
-              sprintf("  Cron entry: %s", entry$schedule_line))
+              sprintf("  Cron entry: %s\n", entry$schedule_line),
+            missed_run_note)
   }
   invisible(NULL)
 }

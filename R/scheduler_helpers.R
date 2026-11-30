@@ -127,9 +127,6 @@ format_sched_failure <- function(res) {
 # WINDOWS (Task Scheduler through schtasks)
 ############################################
 
-# Arguments of `schtasks /Create`. No start date (/SD) is passed, so Windows
-# uses today's date. The start date format depends on the regional settings
-# and is a known source of failures. No days argument is passed for DAILY.
 # The command stored in the task: Rscript runs the script and the output is
 # appended to a log. Task Scheduler accepts at most 261 characters for it.
 win_task_command <- function(script, rexe = NULL) {
@@ -148,20 +145,88 @@ win_task_command <- function(script, rexe = NULL) {
           shQuote(log_file, type = "cmd"))
 }
 
-win_task_args <- function(task_id, script, when, time, day = NULL,
-                          rexe = NULL) {
-  task <- win_task_command(script, rexe)
-  args <- c("/Create",
-            "/TN", shQuote(task_id, type = "cmd"),
-            "/TR", shQuote(task, type = "cmd"),
-            "/SC", when,
-            "/ST", time)
-  if (when %in% c("WEEKLY", "MONTHLY")) args <- c(args, "/D", day)
-  args
+# Escapes the characters that cannot appear as such in XML text.
+xml_escape <- function(x) {
+  x <- gsub("&", "&amp;", x, fixed = TRUE)
+  x <- gsub("<", "&lt;", x, fixed = TRUE)
+  x <- gsub(">", "&gt;", x, fixed = TRUE)
+  x <- gsub("\"", "&quot;", x, fixed = TRUE)
+  gsub("'", "&apos;", x, fixed = TRUE)
 }
 
+# Definition of the task as read by `schtasks /Create /XML`. The command line
+# options of schtasks cannot change the power conditions, and by default a task
+# does not start on battery power. Here it runs on battery or plugged in. A
+# missed run is not made up (as with cron). Dates and day names have a fixed
+# form, so the regional settings of the computer do not matter. The task runs
+# as the current user, only while logged on.
+win_task_xml <- function(script, when, time, day = NULL, rexe = NULL,
+                         today = Sys.Date()) {
+  task <- win_task_command(script, rexe)
+  tag <- function(name, value) sprintf("<%s>%s</%s>", name, value, name)
+
+  schedule <- switch(
+    when,
+    DAILY = tag("ScheduleByDay", tag("DaysInterval", 1)),
+    WEEKLY = tag("ScheduleByWeek", paste0(
+      tag("WeeksInterval", 1),
+      tag("DaysOfWeek",
+          sprintf("<%s />", sched_weekday_names[match(day, sched_weekdays)]))
+    )),
+    MONTHLY = tag("ScheduleByMonth", paste0(
+      tag("DaysOfMonth", tag("Day", day)),
+      # `month.name` is always in English, as required here
+      tag("Months", paste0("<", month.name, " />", collapse = ""))
+    ))
+  )
+
+  c(
+    "<?xml version=\"1.0\" encoding=\"UTF-16\"?>",
+    paste0("<Task version=\"1.2\" ",
+           "xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">"),
+    "<Principals>",
+    "<Principal id=\"Author\">",
+    tag("LogonType", "InteractiveToken"),
+    "</Principal>",
+    "</Principals>",
+    "<Settings>",
+    tag("DisallowStartIfOnBatteries", "false"),
+    tag("StopIfGoingOnBatteries", "false"),
+    tag("MultipleInstancesPolicy", "IgnoreNew"),
+    "</Settings>",
+    "<Triggers>",
+    "<CalendarTrigger>",
+    tag("StartBoundary", paste0(format(today, "%Y-%m-%d"), "T", time, ":00")),
+    schedule,
+    "</CalendarTrigger>",
+    "</Triggers>",
+    "<Actions Context=\"Author\">",
+    "<Exec>",
+    tag("Command", "cmd"),
+    tag("Arguments", xml_escape(sub("^cmd ", "", task))),
+    "</Exec>",
+    "</Actions>",
+    "</Task>"
+  )
+}
+
+# Writes lines as UTF-16 (little endian, with byte order mark), the encoding
+# of Task Scheduler definitions.
+write_utf16 <- function(lines, path) {
+  text <- paste0(paste(lines, collapse = "\r\n"), "\r\n")
+  bytes <- iconv(enc2utf8(text), "UTF-8", "UTF-16LE", toRaw = TRUE)[[1]]
+  writeBin(c(as.raw(c(0xff, 0xfe)), bytes), path)
+}
+
+# Creates the task from its XML definition, written to a temporary file that
+# is deleted afterwards.
 win_task_create <- function(task_id, script, when, time, day = NULL) {
-  sched_run("schtasks", win_task_args(task_id, script, when, time, day))
+  xml_file <- tempfile("litfetchr_task_", fileext = ".xml")
+  on.exit(unlink(xml_file))
+  write_utf16(win_task_xml(script, when, time, day), xml_file)
+  sched_run("schtasks", c("/Create",
+                          "/TN", shQuote(task_id, type = "cmd"),
+                          "/XML", shQuote(xml_file, type = "cmd")))
 }
 
 win_task_delete <- function(task_id) {
@@ -237,12 +302,21 @@ parse_task_xml <- function(lines) {
     xml2::xml_text(xml2::xml_find_first(doc, ".//Settings/Enabled")),
     xml2::xml_text(xml2::xml_find_first(trig, "./Enabled"))
   )
+  # A power setting left out of the definition has its Windows default (true).
+  restricted <- function(name) {
+    value <- xml2::xml_text(
+      xml2::xml_find_first(doc, paste0(".//Settings/", name))
+    )
+    is.na(value) || tolower(trimws(value)) == "true"
+  }
   list(
     type = type,
     days = days,
     start_date = if (is.na(start)) NA_character_ else substr(start, 1, 10),
     start_time = if (is.na(start)) NA_character_ else substr(start, 12, 16),
-    enabled = !any(tolower(enabled_txt) == "false", na.rm = TRUE)
+    enabled = !any(tolower(enabled_txt) == "false", na.rm = TRUE),
+    run_on_battery = !restricted("DisallowStartIfOnBatteries") &&
+      !restricted("StopIfGoingOnBatteries")
   )
 }
 
@@ -275,8 +349,37 @@ compare_win_task <- function(info, when, day, time) {
                               info$start_time, time))
   }
   if (isFALSE(info$enabled)) diffs <- c(diffs, "the task is disabled")
+  if (isFALSE(info$run_on_battery)) {
+    diffs <- c(diffs, "the task would not run on battery power")
+  }
   diffs
 }
+
+# Lines of the generated script (Windows) that tell what the window of the
+# running task is. All the output of the script goes to the log file, so the
+# window would stay empty and could be closed by mistake, which stops the run.
+# "CON" is the window itself, so the notice does not go to the log.
+win_window_notice <- function(task_id) {
+  notice <- paste0(
+    "LitFetchR is retrieving references for the task \"", task_id, "\".\n",
+    "Please do not close this window: closing it stops the run.\n",
+    "You can ignore or minimise it and keep working. It closes by itself when ",
+    "the run ends.\n"
+  )
+  c(
+    "# Tells what this window is (the output of the run goes to the log file).",
+    sprintf("try(suppressWarnings(cat(%s, file = \"CON\")), silent = TRUE)",
+            encodeString(notice, quote = "\"")),
+    paste0("try(invisible(system2(\"cmd\", c(\"/c\", \"title\", ",
+           "\"LitFetchR - please keep open\"))), silent = TRUE)")
+  )
+}
+
+# Shown after a task is created, on every operating system.
+missed_run_note <- paste0(
+  "  Missed run: not made up (computer off or asleep). The next run ",
+  "retrieves the references, or use manual_fetch()."
+)
 
 # MAC / LINUX (cronR)
 ######################

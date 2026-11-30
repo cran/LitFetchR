@@ -82,7 +82,19 @@ shows the scheduler's own message. If the task cannot be confirmed, a
 warning is given instead of the success message. Check the summary: it is
 the only evidence that automatic retrieval will run.
 
-The scheduled task runs only while the computer is on and you are logged in.
+The scheduled task runs only while the computer is on and you are logged in,
+on battery power or plugged in. A run missed because the computer was off or
+asleep is not made up. No reference is lost, because new references are found
+by their identifier and not by date: the next scheduled run retrieves them,
+or run \code{\link[=manual_fetch]{manual_fetch()}} to get them straight away. Windows tasks created with
+version 1.1.0 or earlier do not run on battery power: remove them with
+\code{\link[=remove_scheduled_task]{remove_scheduled_task()}} and create them again to change this.
+
+On Windows, a window opens while the task runs and says what it is. It can
+be ignored or minimised and closes by itself at the end. Closing it stops
+the run: no reference is lost, but the stopped run may be missing from
+\code{run_log.csv}.
+
 Each run is recorded in \code{run_log.csv} (see \code{\link[=manual_fetch]{manual_fetch()}}) with the name
 of the task in the column \code{run_mode}. When a run fails, or finishes with
 problems on one platform, it ends with a non-zero exit status, which the
